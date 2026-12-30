@@ -168,8 +168,7 @@ class KS():
         and the sample size factors are taken into account
         """
 
-        bigZ    = np.sqrt((n1*n2)/(n1+n2))*self.ks
-        zplus   = np.sqrt((n1*n2)/(n1+n2))*self.ksD
+        bigZ = np.sqrt((self.n1 * self.n2) / (self.n1 + self.n2)) * self.ks
 
         self.kz = 1. - 2.*(np.exp(-2.*(1.*bigZ)**2)-
                          np.exp(-2.*(2.*bigZ)**2)+

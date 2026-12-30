@@ -142,11 +142,10 @@ class DoubleTest():
 
             K = ks.KS(self.D1.hcdf,D2s.hcdf)
 
-            # check for NaN before proceding:
-            if K.ks == np.nan:
-                ks_values *= np.nan
-                self.uncertainty_shifting = np.nan
-                break
+            # A shift can leave no overlapping grid points.
+            if np.isnan(K.ks):
+                ks_values[indx] = np.nan
+                continue
 
             ks_values[indx] = K.ks
 
