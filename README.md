@@ -10,11 +10,58 @@ Install the package from the repository root with pip:
 python -m pip install .
 ```
 
-To install the dependencies used by the example and test scripts as well:
+To install the optional dependencies for plotting and running the tests:
 
 ```bash
 python -m pip install ".[test]"
 ```
+
+Run the test suite from the repository root with:
+
+```bash
+python -m pytest
+```
+
+#### Quick start
+
+Compare two one-dimensional samples with the package's modified Kolmogorov–Smirnov statistic:
+
+```python
+import numpy as np
+from similarity.similarity import compare
+
+rng = np.random.default_rng(2025)
+sample_a = rng.normal(loc=0.0, scale=1.0, size=1_000)
+sample_b = rng.normal(loc=0.25, scale=1.0, size=1_000)
+
+result = compare(sample_a, sample_b)
+print(f"KS distance: {result.ks:.3f}")
+```
+
+`result.ks` is the maximum separation between the matched empirical CDFs. The result also provides the one-sided distances (`ksDp` and `ksDm`) and the package's significance estimate (`p1_bar`).
+
+You can plot the empirical CDFs to see the difference between the samples:
+
+```python
+import matplotlib.pyplot as plt
+
+def ecdf(values):
+    values = np.sort(values)
+    return values, np.arange(1, len(values) + 1) / len(values)
+
+x_a, cdf_a = ecdf(sample_a)
+x_b, cdf_b = ecdf(sample_b)
+
+fig, ax = plt.subplots()
+ax.step(x_a, cdf_a, where="post", label="Sample A")
+ax.step(x_b, cdf_b, where="post", label="Sample B")
+ax.set(xlabel="Value", ylabel="Cumulative probability")
+ax.legend()
+fig.tight_layout()
+plt.show()
+```
+
+![Empirical CDFs for two example samples](images/example-cdfs.svg)
 
 -------
 
