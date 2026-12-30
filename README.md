@@ -4,7 +4,17 @@
 
 -------
 
-Install by running `python setup.py install` in the similarity directory once unpacked.
+Install the package from the repository root with pip:
+
+```bash
+python -m pip install .
+```
+
+To install the dependencies used by the example and test scripts as well:
+
+```bash
+python -m pip install ".[test]"
+```
 
 -------
 
