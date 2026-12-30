@@ -2,6 +2,8 @@
 
 ### A python package for computing similarity scores between different one-dimensional distributions.
 
+Basic, but geared at pedagogically understanding the comparison between two different 1d samples.
+
 -------
 
 Install the package from the repository root with pip:
@@ -10,11 +12,58 @@ Install the package from the repository root with pip:
 python -m pip install .
 ```
 
-To install the dependencies used by the example and test scripts as well:
+To install the optional dependencies for plotting and running the tests:
 
 ```bash
 python -m pip install ".[test]"
 ```
+
+Run the test suite from the repository root with:
+
+```bash
+python -m pytest
+```
+
+#### Quick start
+
+Compare two one-dimensional samples with the package's modified Kolmogorov–Smirnov statistic:
+
+```python
+import numpy as np
+from similarity.similarity import compare
+
+rng = np.random.default_rng(2025)
+sample_a = rng.normal(loc=0.0, scale=1.0, size=1_000)
+sample_b = rng.normal(loc=0.25, scale=1.0, size=1_000)
+
+result = compare(sample_a, sample_b)
+print(f"KS distance: {result.ks:.3f}")
+```
+
+`result.ks` is the maximum separation between the matched empirical CDFs. The result also provides the one-sided distances (`ksDp` and `ksDm`) and the package's significance estimate (`p1_bar`).
+
+You can plot the empirical CDFs to see the difference between the samples:
+
+```python
+import matplotlib.pyplot as plt
+
+def ecdf(values):
+    values = np.sort(values)
+    return values, np.arange(1, len(values) + 1) / len(values)
+
+x_a, cdf_a = ecdf(sample_a)
+x_b, cdf_b = ecdf(sample_b)
+
+fig, ax = plt.subplots()
+ax.step(x_a, cdf_a, where="post", label="Sample A")
+ax.step(x_b, cdf_b, where="post", label="Sample B")
+ax.set(xlabel="Value", ylabel="Cumulative probability")
+ax.legend()
+fig.tight_layout()
+plt.show()
+```
+
+![Empirical CDFs for two example samples](images/example-cdfs.svg)
 
 -------
 
@@ -23,6 +72,14 @@ python -m pip install ".[test]"
 Some example data ships with the package, drawn from simulations presented in Donaldson et al. (2022).
 
 The cumulative distribution functions (CDFs) presented in this work exhibit many similarities. We therefore wish to test the null hypothesis of two CDFs being drawn from the same parent distribution in order to quantify when the distributions are so dissimilar as to {\it not} be drawn from the same distribution. We use a lightly modified Kolmogorov-Smirnov (KS) statistic procedure. As the KS statistic may be difficult to interpret, we detail our procedure and calibrate the values of the KS statistic for our study in this Appendix.
+
+The package examines several extensions and applications of this comparison:
+
+- **Matched-grid KS distance:** compares empirical CDFs on a shared grid, including an adjacent-sample offset in the two-sided statistic.
+- **Finite-sample calibration:** estimates the distance expected from subsampling one empirical distribution, and checks sensitivity to grid spacing and sample size.
+- **Offset-adjusted comparison:** scans shifts between samples and reports the smallest distance, to assess shape similarity after accounting for a bulk location offset.
+- **Tail-truncation bounds:** relates the omitted fraction of a distribution to a lower bound on the CDF distance.
+- **Censored samples:** provides two-sample Peto–Prentice, Gehan, and logrank comparisons when observations are limits rather than detections.
 
 Given two empirical CDFs, $C_1$ and $C_2$, sampled at the same $v$ points, we define the KS statistic as $${\mathcal D} = \max_{1 \leq v \leq N}\left(C_1(v) - C_2(v-1),C_2(v) - C_1(v)\right).$$ As $C_1$ and $C_2$ only have values between 0 and 1, the test statistic has the same range: ${\mathcal D}=0$ corresponds to perfectly matched distributions, and ${\mathcal D}=1$ corresponds to distributions that have exactly no overlap. For traditional KS tests, the ${\mathcal D}$ is compared to the CDF of a normal distribution, and may be straightforwardly translated to a probability given a $\chi^2$ distribution. For our application, we require an empirical calibration of ${\mathcal D}$, which we construct by subsampling the velocity CDFs.
 
