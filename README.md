@@ -2,6 +2,8 @@
 
 ### A python package for computing similarity scores between different one-dimensional distributions.
 
+Basic, but geared at pedagogically understanding the comparison between two different 1d samples.
+
 -------
 
 Install the package from the repository root with pip:
