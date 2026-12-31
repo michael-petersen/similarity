@@ -59,6 +59,28 @@ def test_every_analytical_model_is_in_the_test_matrix():
     assert set(MODEL_FACTORIES) == implemented_models
 
 
+def _inverse_cdf_cases():
+    cases = []
+    for model_name in MODEL_FACTORIES:
+        model_class = getattr(analytical, model_name)
+        for method_name in dir(model_class):
+            if method_name == "icdf" or method_name.endswith("_icdf"):
+                cases.append((model_name, method_name))
+    return cases
+
+
+@pytest.mark.parametrize("model_name, method_name", _inverse_cdf_cases())
+def test_inverse_cdf_methods_invert_their_distribution(model_name, method_name):
+    model = MODEL_FACTORIES[model_name]()
+    probabilities = np.linspace(0.1, 0.9, 9)
+
+    quantiles = getattr(model, method_name)(probabilities)
+    recovered_probabilities = np.interp(quantiles, model.xvals, model.cdf)
+
+    assert np.all(np.isfinite(quantiles))
+    assert np.allclose(recovered_probabilities, probabilities, atol=2e-4)
+
+
 def test_normal_distribution_accepts_location_and_scale():
     x = np.array([-1.0, 0.0, 1.0])
 
