@@ -2,6 +2,8 @@
 
 ### A python package for computing similarity scores between different one-dimensional distributions.
 
+[![Coverage Status](https://coveralls.io/repos/github/michael-petersen/similarity/badge.svg?branch=main)](https://coveralls.io/github/michael-petersen/similarity?branch=main)
+
 Basic, but geared at pedagogically understanding the comparison between two different 1d samples.
 
 -------
