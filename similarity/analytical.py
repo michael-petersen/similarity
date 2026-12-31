@@ -37,6 +37,7 @@ todo:
 import numpy as np
 
 from scipy.special import erf,gamma,gammainc, gammaincc
+from scipy.stats import poisson as scipy_poisson
 
 
 class Gumbel():
@@ -381,14 +382,14 @@ class Poisson():
     _poisson_cdf - computes the cumulative density function of the Poisson distribution
     """
     def __init__(self,xvals,mu=0.,sigma=1.):
-        self.xvals = xvals[xvals>0]
+        self.xvals = xvals[xvals>=0]
         self.mu    = mu
 
         self._poisson_pdf()
         self._poisson_cdf()
 
     def _poisson_pdf(self):
-        self.pdf = (np.exp(- self.mu) * self.mu **(self.xvals)) / np.math.factorial(self.xvals)
+        self.pdf = scipy_poisson.pmf(self.xvals, self.mu)
 
     def _poisson_cdf(self):
-        self.cdf = gammaincc(np.floor(self.xvals), self.mu) / np.math.factorial(np.floor(self.xvals))
+        self.cdf = scipy_poisson.cdf(self.xvals, self.mu)

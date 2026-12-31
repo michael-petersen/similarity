@@ -101,8 +101,9 @@ class Distribution():
 
     def _un_weighted_cdf(self):
         """make an unweighted cdf, with full resolution"""
-        self.vsort = self.yvalues[self.yvalues.argsort()]
-        self.wsort = np.cumsum(self.weights[self.yvalues.argsort()])/np.nansum(self.weights)
+        order = self.xvalues.argsort()
+        self.vsort = self.xvalues[order]
+        self.wsort = np.cumsum(self.weights[order]) / np.nansum(self.weights)
 
 
     def _interpolate_to_grid(self,grid):
@@ -124,14 +125,17 @@ def match_distributions(Distribution1,Distribution2,spacing=-1.,verbose=0):
         spacing = np.nanmax([Distribution1.dcx,Distribution2.dcx])
         if verbose: print('similarity.empirical.match_distributions: spacing=',spacing)
 
-    # check for overlaps: if none, we can't use this!
-    if (np.nanmax(Distribution1.xbins) < np.nanmin(Distribution2.xbins)) | (np.nanmax(Distribution2.xbins) < np.nanmin(Distribution1.xbins)):
-        print('similarity.empirical.match_distributions: there is no overlap in these samples!')
+    # A shared point alone is not enough to construct an interpolation grid.
+    overlap_start = np.nanmax([
+        np.nanmin(Distribution1.xbins), np.nanmin(Distribution2.xbins)
+    ])
+    overlap_stop = np.nanmin([
+        np.nanmax(Distribution1.xbins), np.nanmax(Distribution2.xbins)
+    ])
+    if overlap_start >= overlap_stop:
+        raise ValueError("the sample distributions have no overlapping range")
 
-
-    xnew = np.arange(np.nanmax([np.nanmin(Distribution1.xbins),np.nanmin(Distribution2.xbins)]),
-                     np.nanmin([np.nanmax(Distribution1.xbins),np.nanmax(Distribution2.xbins)]),
-                     spacing)
+    xnew = np.arange(overlap_start, overlap_stop, spacing)
 
     Distribution1._interpolate_to_grid(xnew)
     Distribution2._interpolate_to_grid(xnew)
